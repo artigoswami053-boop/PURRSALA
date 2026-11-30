@@ -16,18 +16,8 @@
     ? `<span class="mishti ${cls}" aria-hidden="true"><img src="assets/img/mishti-poster.jpg" alt=""></span>`
     : `<span class="mishti" aria-hidden="true"><video class="mishti-video" autoplay muted loop playsinline preload="auto" poster="assets/img/mishti-poster.jpg" disablepictureinpicture>
          <source src="assets/video/mishti.webm" type="video/webm"><source src="assets/video/mishti.mp4" type="video/mp4"></video></span>`;
-  const SOUND_KEY = 'purrsala_chat_sound';
-  let meow;
-  const soundOn = () => localStorage.getItem(SOUND_KEY) !== 'off';
-  function playMeow() {
-    if (!soundOn()) return;
-    try {
-      meow = meow || new Audio('assets/audio/mishti-hello.mp3');
-      meow.currentTime = 0;
-      meow.volume = 0.8;
-      meow.play().catch(() => {});
-    } catch (e) { /* audio not available */ }
-  }
+  const soundOn = () => S.Sound.on();
+  const playMeow = () => S.Sound.play('hello');
   const ICON_SOUND = '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="snd-wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="snd-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 
   /* ------------------------------------------------------------ build UI */
@@ -123,10 +113,10 @@
     const on = soundOn();
     soundBtn.classList.toggle('is-off', !on);
     soundBtn.setAttribute('aria-label', on ? 'Sound on, click to mute' : 'Sound off, click to unmute');
-    soundBtn.title = on ? 'Mute meow' : 'Unmute meow';
+    soundBtn.title = on ? 'Mute cat sounds' : 'Unmute cat sounds';
   };
   soundBtn.addEventListener('click', () => {
-    localStorage.setItem(SOUND_KEY, soundOn() ? 'off' : 'on');
+    S.Sound.set(!soundOn());
     drawSound();
     if (soundOn()) playMeow();
   });

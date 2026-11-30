@@ -37,6 +37,28 @@
   }
   function write(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 
+  /* ------------------------------------------------------------ sounds
+     Cat sounds made from Mishti's video: hello (open chat), happy (add to cart),
+     sad (remove from cart). One switch, the speaker button in the chat header. */
+  const SOUND_KEY = 'purrsala_chat_sound';
+  const SOUND_FILES = { hello: 'mishti-hello.mp3', happy: 'meow-happy.mp3', sad: 'meow-sad.mp3' };
+  const audioCache = {};
+  const Sound = {
+    on() { return localStorage.getItem(SOUND_KEY) !== 'off'; },
+    set(on) { localStorage.setItem(SOUND_KEY, on ? 'on' : 'off'); },
+    play(name) {
+      if (!Sound.on() || !SOUND_FILES[name]) return;
+      try {
+        Object.values(audioCache).forEach((a) => { if (!a.paused) a.pause(); }); // never overlap meows
+        const a = audioCache[name] || (audioCache[name] = new Audio('assets/audio/' + SOUND_FILES[name]));
+        a.currentTime = 0;
+        a.volume = 0.8;
+        const p = a.play();
+        if (p) p.catch(() => {});
+      } catch (e) { /* audio not available */ }
+    },
+  };
+
   const Cart = {
     items() {
       return read(CART_KEY, []).filter((i) => product(i.id) && product(i.id).variants[i.v]);
@@ -48,12 +70,16 @@
       if (found) found.qty = Math.min(found.qty + qty, 20);
       else items.push({ id, v, qty });
       Cart.save(items);
+      Sound.play('happy');
     },
     setQty(id, v, qty) {
       let items = Cart.items();
+      const before = (items.find((i) => i.id === id && i.v === v) || {}).qty || 0;
       if (qty <= 0) items = items.filter((i) => !(i.id === id && i.v === v));
       else items.forEach((i) => { if (i.id === id && i.v === v) i.qty = Math.min(qty, 20); });
       Cart.save(items);
+      if (qty <= 0 && before > 0) Sound.play('sad');           // removed from cart
+      else if (qty > before && before < 20) Sound.play('happy'); // one more added
     },
     remove(id, v) { Cart.setQty(id, v, 0); },
     clear() { Cart.save([]); localStorage.removeItem(COUPON_KEY); },
@@ -563,6 +589,6 @@
     document.body.classList.add('is-ready');
   }
 
-  window.Store = { CONFIG, Cart, Orders, inr, esc, product, img, card, addToCart, openDrawer, toast, reveal, searchProducts, ICON, $, $$ };
+  window.Store = { CONFIG, Cart, Orders, Sound, inr, esc, product, img, card, addToCart, openDrawer, toast, reveal, searchProducts, ICON, $, $$ };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
