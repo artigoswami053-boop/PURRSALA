@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop all | PURRSALA</title>
+  <meta name="description" content="Shop PURRSALA dry food, wet food, treats and combos for cats and kittens.">
+  <meta name="theme-color" content="#4a002a">
+  <link rel="icon" type="image/png" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="shop">
+<header id="site-header"></header>
+<main>
+<section class="page-head">
+  <div class="container">
+    
+    <span class="eyebrow">PURRSALA store</span>
+    <h1 id="shop-title">Shop all</h1>
+    <p class="lead" style="margin-top:18px">Crunchy dry food, juicy wet food and treats for adult cats and kittens.</p>
+  </div>
+</section>
+<section class="container" style="padding-bottom:96px">
+  <div class="shop-tools">
+    <div class="chips" id="chips"></div>
+    <div class="shop-right">
+      <input class="input" id="shop-search" type="search" placeholder="Search…" aria-label="Search products" style="width:180px">
+      <select class="select" id="shop-sort" aria-label="Sort products">
+        <option value="featured">Featured</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+  </div>
+  <p class="result-count" id="result-count"></p>
+  <div class="grid" id="products"></div>
+</section>
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/posts.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/pages.js"></script>
+</body>
+</html>

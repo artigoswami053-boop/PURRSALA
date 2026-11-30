@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | PURRSALA</title>
+  <meta name="description" content="Get in touch with PURRSALA.">
+  <meta name="theme-color" content="#4a002a">
+  <link rel="icon" type="image/png" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="contact">
+<header id="site-header"></header>
+<main>
+<section class="page-head">
+  <div class="container">
+    
+    <span class="eyebrow">Say hello</span>
+    <h1 data-split id="page-title">Contact us</h1>
+    <p class="lead" style="margin-top:18px">Questions about food, orders or your cat? We’re here to help.</p>
+  </div>
+</section>
+<div class="container"><section class="cart-layout">
+  <form class="panel" id="contact-form" novalidate>
+    <div class="form-grid">
+      <div class="field"><label for="c-name">Your name</label><input class="input" id="c-name" required><span class="err-text"></span></div>
+      <div class="field"><label for="c-email">Email</label><input class="input" id="c-email" type="email" required><span class="err-text"></span></div>
+      <div class="field field--full"><label for="c-topic">Topic</label><select class="select" id="c-topic"><option>Product question</option><option>My order</option><option>Returns & refunds</option><option>Wholesale / retail partnership</option><option>Something else</option></select></div>
+      <div class="field field--full"><label for="c-msg">Message</label><textarea class="input" id="c-msg" required></textarea><span class="err-text"></span></div>
+    </div>
+    <button class="btn btn--red" style="margin-top:20px">Send message</button>
+  </form>
+  <aside class="panel summary">
+    <h3>Reach us</h3>
+    <p><b>Email</b><br><span data-config="email"></span></p>
+    <p><b>Phone / WhatsApp</b><br><span data-config="phone"></span></p>
+    <p><b>Hours</b><br>Mon–Sat, 10 am – 7 pm</p>
+    <p><b>Office</b><br><span data-config="company"></span><br><span data-config="city"></span></p>
+    <a href="faq.html" class="btn btn--outline btn--block">Read the FAQ</a>
+  </aside>
+</section></div>
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/posts.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | PURRSALA</title>
+  <meta name="description" content="Checkout.">
+  <meta name="theme-color" content="#4a002a">
+  <link rel="icon" type="image/png" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="checkout">
+<header id="site-header"></header>
+<main>
+<section class="page-head">
+  <div class="container">
+    <div class="breadcrumb" id="crumb"><a href="cart.html">Cart</a> / Checkout</div>
+    <span class="eyebrow">Almost there</span>
+    <h1 data-split id="page-title">Checkout</h1>
+    
+  </div>
+</section>
+<div class="container">
+  <section class="cart-layout" id="checkout">
+    <form class="panel" id="co-form" novalidate>
+      <h3 class="step-title"><i>1</i>Contact</h3>
+      <div class="form-grid">
+        <div class="field field--full"><label for="name">Full name</label><input class="input" id="name" name="name" autocomplete="name"><span class="err-text"></span></div>
+        <div class="field"><label for="phone">Mobile number</label><input class="input" id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"><span class="err-text"></span></div>
+        <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email"><span class="err-text"></span></div>
+      </div>
+      <h3 class="step-title" style="margin-top:36px"><i>2</i>Delivery address</h3>
+      <div class="form-grid">
+        <div class="field field--full"><label for="address">House no., street, area</label><input class="input" id="address" name="address" autocomplete="street-address"><span class="err-text"></span></div>
+        <div class="field"><label for="city">City</label><input class="input" id="city" name="city" autocomplete="address-level2"><span class="err-text"></span></div>
+        <div class="field"><label for="state">State</label><select class="select" id="state" name="state" autocomplete="address-level1"></select><span class="err-text"></span></div>
+        <div class="field"><label for="pin">PIN code</label><input class="input" id="pin" name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code"><span class="err-text"></span></div>
+      </div>
+      <h3 class="step-title" style="margin-top:36px"><i>3</i>Payment</h3>
+      <div class="pay-opts">
+        <label class="pay-opt"><input type="radio" name="pay" value="upi" checked><div><b>UPI</b><small>Google Pay, PhonePe, Paytm, BHIM</small></div></label>
+        <div class="field" id="upi-fields"><input class="input" name="upi" placeholder="yourname@okbank" aria-label="UPI ID"><span class="err-text"></span></div>
+        <label class="pay-opt"><input type="radio" name="pay" value="card"><div><b>Credit / debit card</b><small>Visa, Mastercard, RuPay</small></div></label>
+        <div class="field" id="card-fields" hidden><input class="input" name="card" inputmode="numeric" placeholder="Card number" aria-label="Card number"><span class="err-text"></span></div>
+        <label class="pay-opt"><input type="radio" name="pay" value="cod"><div><b>Cash on delivery</b><small>₹49 extra handling fee</small></div></label>
+      </div>
+      <p class="demo-note"><b>Demo store:</b> no real payment is taken and no data leaves your browser. Connect a payment gateway (like Razorpay) before going live.</p>
+      <button class="btn btn--red btn--block" id="place" style="margin-top:24px">Place order</button>
+    </form>
+    <aside class="panel summary" id="co-summary"></aside>
+  </section>
+</div>
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/posts.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/pages.js"></script>
+</body>
+</html>

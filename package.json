@@ -1,0 +1,9 @@
+{
+  "name": "purrsala-store",
+  "private": true,
+  "version": "1.0.0",
+  "description": "PURRSALA cat food store (static demo e-commerce)",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
