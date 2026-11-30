@@ -147,20 +147,58 @@
           <button class="icon-btn cart-toggle" aria-label="Open cart">${ICON.bag}<span class="cart-count" hidden>0</span></button>
         </div>
       </div>
-      <div class="mobile-menu" hidden>
-        <form class="mobile-search" action="shop.html" role="search"><input name="q" type="search" placeholder="Search food, treats…" aria-label="Search products"></form>
-        ${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}
-        <a href="orders.html">My orders</a><a href="contact.html">Contact</a>
-      </div>`;
+`;
 
-    const toggle = $('.menu-toggle', el), menu = $('.mobile-menu', el);
-    toggle.addEventListener('click', () => {
-      const open = menu.hidden;
-      menu.hidden = !open;
+    // Mobile menu lives on <body>, not inside the header: the scrolled header uses
+    // backdrop-filter, which would otherwise trap a fixed-position menu inside it.
+    const menu = document.createElement('div');
+    menu.className = 'mobile-menu';
+    menu.id = 'mobile-menu';
+    menu.setAttribute('aria-hidden', 'true');
+    const MENU_LINKS = [
+      ['shop.html', 'Shop all', 'Every recipe in one place'],
+      ['finder.html', 'Food finder', 'Find the right food in 1 minute'],
+      ['about.html', 'Our story', 'Why we started PURRSALA'],
+      ['blog.html', 'Journal', 'Cat-care tips & guides'],
+      ['faq.html', 'FAQ', 'Delivery, returns & more'],
+      ['contact.html', 'Contact', 'We reply within a day'],
+    ];
+    menu.innerHTML = `
+      <div class="mm-inner">
+        <form class="mm-search" action="shop.html" role="search">
+          ${ICON.search}<input name="q" type="search" placeholder="Search food, treats…" aria-label="Search products">
+        </form>
+        <div class="mm-tiles">
+          <a href="shop.html?stage=adult" class="mm-tile"><img src="assets/img/products/adult-starter-combo.png" alt=""><span>Cat food</span></a>
+          <a href="shop.html?stage=kitten" class="mm-tile mm-tile--kitten"><img src="assets/img/products/kitten-starter-kit.png" alt=""><span>Kitten food</span></a>
+        </div>
+        <nav class="mm-links" aria-label="Mobile">
+          ${MENU_LINKS.map(([href, label, sub], i) => `<a href="${href}" style="--i:${i}"><span class="mm-label">${label}<small>${sub}</small></span>${ICON.arrow}</a>`).join('')}
+        </nav>
+        <div class="mm-foot">
+          <a href="orders.html" class="mm-mini">${ICON.user}My orders</a>
+          <button class="btn btn--red mm-cart" type="button">${ICON.bag}View cart</button>
+        </div>
+        <p class="mm-note">Free delivery above ${inr(CONFIG.freeShippingAbove)} · Cash on delivery available</p>
+      </div>`;
+    document.body.appendChild(menu);
+
+    const toggle = $('.menu-toggle', el);
+    const setMenu = (open) => {
+      menu.classList.toggle('is-open', open);
+      menu.setAttribute('aria-hidden', String(!open));
+      el.classList.toggle('menu-is-open', open);
       toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       toggle.innerHTML = open ? ICON.close : ICON.menu;
-      document.body.classList.toggle('menu-open', open);
-    });
+      document.documentElement.classList.toggle('menu-open', open);
+      if (open) setTimeout(() => $('input', menu).focus({ preventScroll: true }), 450);
+    };
+    toggle.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+    $('.mm-cart', menu).addEventListener('click', () => { setMenu(false); openDrawer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) setMenu(false); });
+    window.addEventListener('resize', () => { if (innerWidth > 1280 && menu.classList.contains('is-open')) setMenu(false); });
     $('.cart-toggle', el).addEventListener('click', openDrawer);
 
     const onScroll = () => el.classList.toggle('is-scrolled', window.scrollY > 40);
@@ -273,13 +311,13 @@
     updateDrawer();
     d.hidden = false;
     requestAnimationFrame(() => d.classList.add('is-open'));
-    document.body.classList.add('no-scroll');
+    document.documentElement.classList.add('no-scroll');
   }
   function closeDrawer() {
     const d = $('.drawer');
     if (!d || d.hidden) return;
     d.classList.remove('is-open');
-    document.body.classList.remove('no-scroll');
+    document.documentElement.classList.remove('no-scroll');
     setTimeout(() => { d.hidden = true; }, 350);
   }
 
