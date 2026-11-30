@@ -139,9 +139,9 @@
         <nav class="main-nav" aria-label="Main">${links}</nav>
         <a href="index.html" class="logo" aria-label="PURRSALA home"><span class="logo-mark"></span></a>
         <div class="header-actions">
-          <form class="header-search" action="shop.html" role="search">
-            <input name="q" type="search" placeholder="Search food, treats…" aria-label="Search products">
-            <button class="icon-btn" aria-label="Search">${ICON.search}</button>
+          <form class="header-search search-box" action="shop.html" role="search">
+            ${ICON.search}<input name="q" type="search" placeholder="Search food, treats…" aria-label="Search products" autocomplete="off" spellcheck="false">
+            <div class="search-pop" hidden></div>
           </form>
           <a href="orders.html" class="icon-btn" aria-label="My orders">${ICON.user}</a>
           <button class="icon-btn cart-toggle" aria-label="Open cart">${ICON.bag}<span class="cart-count" hidden>0</span></button>
@@ -165,8 +165,9 @@
     ];
     menu.innerHTML = `
       <div class="mm-inner">
-        <form class="mm-search" action="shop.html" role="search">
-          ${ICON.search}<input name="q" type="search" placeholder="Search food, treats…" aria-label="Search products">
+        <form class="mm-search search-box" action="shop.html" role="search">
+          ${ICON.search}<input name="q" type="search" placeholder="Search food, treats…" aria-label="Search products" autocomplete="off" spellcheck="false">
+          <div class="search-pop" hidden></div>
         </form>
         <div class="mm-tiles">
           <a href="shop.html?stage=adult" class="mm-tile"><img src="assets/img/products/adult-starter-combo.png" alt=""><span>Cat food</span></a>
@@ -192,7 +193,6 @@
       toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       toggle.innerHTML = open ? ICON.close : ICON.menu;
       document.documentElement.classList.toggle('menu-open', open);
-      if (open) setTimeout(() => $('input', menu).focus({ preventScroll: true }), 450);
     };
     toggle.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
     menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
@@ -200,10 +200,90 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) setMenu(false); });
     window.addEventListener('resize', () => { if (innerWidth > 1280 && menu.classList.contains('is-open')) setMenu(false); });
     $('.cart-toggle', el).addEventListener('click', openDrawer);
+    $$('.search-box').forEach(liveSearch);
 
     const onScroll = () => el.classList.toggle('is-scrolled', window.scrollY > 40);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  /* ------------------------------------------------------------ live search
+     Suggestions under the search box (replaces the browser's own history popup). */
+  const POPULAR = [['Chicken', 'chicken'], ['Rohu', 'rohu'], ['Kitten', 'kitten'], ['Treats', 'treats'], ['Combos', 'combo']];
+
+  function searchProducts(q) {
+    q = q.toLowerCase().trim();
+    if (!q) return [];
+    const words = q.split(/\s+/);
+    return (window.PRODUCTS || []).map((p) => {
+      const name = p.name.toLowerCase();
+      const hay = [p.name, p.tagline, window.TYPE_LABELS[p.type], window.STAGE_LABELS[p.stage], p.type, p.stage, p.protein.join(' '), p.description].join(' ').toLowerCase();
+      if (!words.every((w) => hay.includes(w))) return null;
+      const score = words.reduce((s, w) => s + (name.includes(w) ? 3 : 1), 0) + (name.startsWith(q) ? 5 : 0);
+      return { p, score };
+    }).filter(Boolean).sort((a, b) => b.score - a.score).map((x) => x.p);
+  }
+
+  function mark(text, q) {
+    const words = q.trim().split(/\s+/).filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const safe = esc(text);
+    return words.length ? safe.replace(new RegExp(`(${words.join('|')})`, 'gi'), '<mark>$1</mark>') : safe;
+  }
+
+  function liveSearch(form) {
+    const input = $('input', form), pop = $('.search-pop', form);
+    let active = -1;
+    const items = () => $$('[data-sitem]', pop);
+
+    function draw() {
+      const q = input.value;
+      active = -1;
+      if (!q.trim()) {
+        pop.innerHTML = `
+          <p class="sp-label">Popular searches</p>
+          <div class="sp-chips">${POPULAR.map(([l, v]) => `<a class="sp-chip" data-sitem href="shop.html?q=${encodeURIComponent(v)}">${ICON.search}${l}</a>`).join('')}</div>
+          <p class="sp-label">Shop by</p>
+          <a class="sp-row sp-row--cat" data-sitem href="shop.html?stage=adult"><span class="sp-thumb"><img src="assets/img/products/adult-starter-combo.png" alt=""></span><span class="sp-text"><b>Cat food</b><small>For adult cats, 1 year +</small></span>${ICON.arrow}</a>
+          <a class="sp-row sp-row--cat" data-sitem href="shop.html?stage=kitten"><span class="sp-thumb"><img src="assets/img/products/kitten-starter-kit.png" alt=""></span><span class="sp-text"><b>Kitten food</b><small>For kittens, 2–12 months</small></span>${ICON.arrow}</a>`;
+      } else {
+        const found = searchProducts(q);
+        pop.innerHTML = found.length ? `
+          <p class="sp-label">${found.length} product${found.length === 1 ? '' : 's'}</p>
+          ${found.slice(0, 5).map((p) => `<a class="sp-row" data-sitem href="product.html?id=${p.id}">
+            <span class="sp-thumb"><img src="${img(p)}" alt=""></span>
+            <span class="sp-text"><b>${mark(p.name, q)}</b><small>${window.STAGE_LABELS[p.stage]} · ${window.TYPE_LABELS[p.type]}</small></span>
+            <span class="sp-price">${inr(p.variants[0].price)}</span></a>`).join('')}
+          <a class="sp-all" data-sitem href="shop.html?q=${encodeURIComponent(q.trim())}">See all results for “${esc(q.trim())}” ${ICON.arrow}</a>` : `
+          <div class="sp-empty"><b>No matches for “${esc(q.trim())}”</b><span>Try chicken, fish, kitten or treats.</span></div>
+          <div class="sp-chips">${POPULAR.map(([l, v]) => `<a class="sp-chip" data-sitem href="shop.html?q=${encodeURIComponent(v)}">${ICON.search}${l}</a>`).join('')}</div>`;
+      }
+      pop.hidden = false;
+      form.classList.add('is-open');
+    }
+    function close() { pop.hidden = true; form.classList.remove('is-open'); active = -1; }
+    function move(d) {
+      const list = items();
+      if (!list.length) return;
+      active = (active + d + list.length) % list.length;
+      list.forEach((a, i) => a.classList.toggle('is-active', i === active));
+      list[active].scrollIntoView({ block: 'nearest' });
+    }
+
+    input.addEventListener('focus', draw);
+    input.addEventListener('click', () => { if (pop.hidden) draw(); });
+    input.addEventListener('input', draw);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (pop.hidden) draw(); move(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+      else if (e.key === 'Escape' && !pop.hidden) { e.preventDefault(); e.stopPropagation(); close(); } // keep the text, just close
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (active >= 0) items()[active].click();
+        else if (input.value.trim()) location.href = 'shop.html?q=' + encodeURIComponent(input.value.trim());
+      }
+    });
+    form.addEventListener('submit', (e) => { if (!input.value.trim()) e.preventDefault(); });
+    document.addEventListener('pointerdown', (e) => { if (!form.contains(e.target)) close(); });
   }
 
   function renderFooter() {
@@ -431,6 +511,6 @@
     document.body.classList.add('is-ready');
   }
 
-  window.Store = { CONFIG, Cart, Orders, inr, esc, product, img, card, addToCart, openDrawer, toast, reveal, ICON, $, $$ };
+  window.Store = { CONFIG, Cart, Orders, inr, esc, product, img, card, addToCart, openDrawer, toast, reveal, searchProducts, ICON, $, $$ };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

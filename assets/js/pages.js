@@ -66,10 +66,11 @@
     function draw() {
       $('#chips').innerHTML = chips(stageChips, 'stage') + '<span class="chip-sep"></span>' + chips(typeChips, 'type');
       const q = state.q.toLowerCase().trim();
-      let list = window.PRODUCTS.filter((p) =>
+      // same word-by-word matching (and ranking) as the header search suggestions
+      const pool = q ? window.Store.searchProducts(q) : window.PRODUCTS;
+      let list = pool.filter((p) =>
         (state.stage === 'all' || p.stage === state.stage) &&
-        (state.type === 'all' || p.type === state.type) &&
-        (!q || [p.name, p.tagline, p.description, TYPE_LABELS[p.type], STAGE_LABELS[p.stage], p.protein.join(' ')].join(' ').toLowerCase().includes(q)));
+        (state.type === 'all' || p.type === state.type));
       const price = (p) => p.variants[0].price;
       if (state.sort === 'low') list.sort((a, b) => price(a) - price(b));
       if (state.sort === 'high') list.sort((a, b) => price(b) - price(a));
