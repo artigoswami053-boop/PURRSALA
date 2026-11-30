@@ -66,11 +66,9 @@ Kharidari ki taraf jaate hi khush meow, aur peeche hatne par udaas meow bajta ha
 |---|---|
 | Add to cart, quantity +, cart icon, View cart, Checkout, Proceed to checkout, Buy it now, coupon lagana, Place order, Start/Shop now | Quantity −, Remove, cart band karna (X / bahar click / Esc), Continue shopping, checkout se Cart/Edit cart pe wapas, coupon hatana |
 
-Mishti ki chat ke speaker button se saari awaazein band ho jaati hain. Page badalne wale links 0.65 second ruk ke khulte hain taaki meow kat na jaaye (awaaz band ho to turant).
+Mishti ki chat ke speaker button se saari awaazein band ho jaati hain. Page badalne wale links 0.9 second ruk ke khulte hain taaki meow kat na jaaye (awaaz band ho to turant).
 
-**Awaazon ka source:** `meow-happy.mp3` aur `meow-sad.mp3` asli billi ki recordings se kaati gayi hain:
-"Cat Purr & Meow" by Kerzoven, OpenGameArt, **CC0** (public domain): https://opengameart.org/content/cat-purr-meow.
-`mishti-hello.mp3` Mishti ke video se liya gaya hai.
+**Awaazon ka source:** `meow-happy.mp3` (shuru ke meow) aur `meow-sad.mp3` (aakhri meow) humare apne video `Cartoon_kitten_voice_recording_ed98ff10.mp4` se kaate gaye hain. `mishti-hello.mp3` Mishti ke video se liya gaya hai.
 
 ## Kya kahan badlein
 

@@ -38,8 +38,9 @@
   function write(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 
   /* ------------------------------------------------------------ sounds
-     Cat sounds made from Mishti's video: hello (open chat), happy (add to cart),
-     sad (remove from cart). One switch, the speaker button in the chat header. */
+     hello (open chat) comes from Mishti's video; happy (towards buying) and sad
+     (backing out) come from the kitten voice video. One switch: the speaker
+     button in the chat header. */
   const SOUND_KEY = 'purrsala_chat_sound';
   const SOUND_FILES = { hello: 'mishti-hello.mp3', happy: 'meow-happy.mp3', sad: 'meow-sad.mp3' };
   const audioCache = {};
@@ -60,8 +61,8 @@
   };
 
   // Buttons/links marked data-sound="happy" (towards buying) or "sad" (backing out).
-  // Links to another page wait ~0.65 s so the meow isn't cut off by the page change.
-  const SOUND_NAV_DELAY = 650;
+  // Links to another page wait ~0.9 s so the meow isn't cut off by the page change.
+  const SOUND_NAV_DELAY = 900;
   function goAfterSound(url) { setTimeout(() => { location.href = url; }, SOUND_NAV_DELAY); }
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-sound]');
