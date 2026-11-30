@@ -230,37 +230,86 @@
     return words.length ? safe.replace(new RegExp(`(${words.join('|')})`, 'gi'), '<mark>$1</mark>') : safe;
   }
 
+  const BESTSELLERS = ['crunchy-chicken-rohu', 'kitten-chicken-rohu', 'crunchy-prawn-bites', 'adult-starter-combo'];
+  const SHOP_BY = [
+    ['shop.html?stage=adult', 'Cat food', 'For adult cats, 1 year +', 'adult-starter-combo'],
+    ['shop.html?stage=kitten', 'Kitten food', 'For kittens, 2–12 months', 'kitten-starter-kit'],
+    ['shop.html?type=treats', 'Treats', 'Crunchy rewards', 'crunchy-prawn-bites'],
+    ['shop.html?type=combo', 'Combos', 'Save about 15%', 'adult-starter-combo'],
+  ];
+  const chipsHTML = () => `<div class="sp-chips">${POPULAR.map(([l, v]) => `<a class="sp-chip" data-sitem href="shop.html?q=${encodeURIComponent(v)}">${ICON.search}${l}</a>`).join('')}</div>`;
+  const rowHTML = (p, q) => `<a class="sp-row" data-sitem href="product.html?id=${p.id}">
+      <span class="sp-thumb"><img src="${img(p)}" alt=""></span>
+      <span class="sp-text"><b>${mark(p.name, q)}</b><small>${window.STAGE_LABELS[p.stage]} · ${window.TYPE_LABELS[p.type]}</small></span>
+      <span class="sp-price">${inr(p.variants[0].price)}</span></a>`;
+  const cardHTML = (p, q) => {
+    const v = p.variants[0];
+    return `<a class="sp-card" data-sitem href="product.html?id=${p.id}">
+      <span class="sp-card-img">${p.badge ? `<i>${esc(p.badge)}</i>` : ''}<img src="${img(p)}" alt="" loading="lazy"></span>
+      <small>${window.STAGE_LABELS[p.stage]} · ${window.TYPE_LABELS[p.type]}</small>
+      <b>${mark(p.name, q)}</b>
+      <span class="sp-card-price">${inr(v.price)}${v.mrp > v.price ? ` <s>${inr(v.mrp)}</s>` : ''}</span></a>`;
+  };
+
+  // backdrop that dims the page behind the desktop search panel
+  let backdrop;
+  function setBackdrop(on) {
+    if (!backdrop) { backdrop = document.createElement('div'); backdrop.className = 'search-backdrop'; document.body.appendChild(backdrop); }
+    backdrop.classList.toggle('is-on', on);
+  }
+
+  // full: desktop header panel (full width, opens on focus)
+  // compact: mobile menu list (opens only once the shopper starts typing)
   function liveSearch(form) {
+    const full = form.classList.contains('header-search');
     const input = $('input', form), pop = $('.search-pop', form);
     let active = -1;
-    const items = () => $$('[data-sitem]', pop);
+    // keyboard order: results first, then the side column
+    const items = () => (full ? [...$$('.sp-main [data-sitem]', pop), ...$$('.sp-side [data-sitem]', pop)] : $$('[data-sitem]', pop));
+
+    function drawFull(q) {
+      const found = q ? searchProducts(q) : [];
+      const right = !q
+        ? `<div class="sp-head"><p class="sp-label">Bestsellers</p><a class="sp-link" href="shop.html">Shop all ${ICON.arrow}</a></div>
+           <div class="sp-grid">${BESTSELLERS.map((id) => cardHTML(product(id), '')).join('')}</div>`
+        : found.length
+          ? `<div class="sp-head"><p class="sp-label">${found.length} product${found.length === 1 ? '' : 's'} for “${esc(q)}”</p></div>
+             <div class="sp-grid">${found.slice(0, 8).map((p) => cardHTML(p, q)).join('')}</div>
+             <a class="btn btn--plum sp-all-btn" data-sitem href="shop.html?q=${encodeURIComponent(q)}">See all results ${ICON.arrow}</a>`
+          : `<div class="sp-empty sp-empty--big"><b>No matches for “${esc(q)}”</b><span>Try chicken, fish, kitten or treats. Or have a look at our bestsellers:</span></div>
+             <div class="sp-grid">${BESTSELLERS.map((id) => cardHTML(product(id), '')).join('')}</div>`;
+      pop.innerHTML = `<div class="container sp-layout">
+          <aside class="sp-side">
+            <p class="sp-label">Popular searches</p>${chipsHTML()}
+            <p class="sp-label">Shop by</p>
+            ${SHOP_BY.map(([href, t, sub, pid]) => `<a class="sp-row sp-row--cat" data-sitem href="${href}"><span class="sp-thumb"><img src="${img(product(pid))}" alt=""></span><span class="sp-text"><b>${t}</b><small>${sub}</small></span>${ICON.arrow}</a>`).join('')}
+          </aside>
+          <div class="sp-main">${right}</div>
+        </div>`;
+    }
+
+    function drawCompact(q) {
+      const found = searchProducts(q);
+      pop.innerHTML = found.length
+        ? `<p class="sp-label">${found.length} product${found.length === 1 ? '' : 's'}</p>
+           ${found.slice(0, 5).map((p) => rowHTML(p, q)).join('')}
+           <a class="sp-all" data-sitem href="shop.html?q=${encodeURIComponent(q)}">See all results for “${esc(q)}” ${ICON.arrow}</a>`
+        : `<div class="sp-empty"><b>No matches for “${esc(q)}”</b><span>Try chicken, fish, kitten or treats.</span></div>${chipsHTML()}`;
+    }
 
     function draw() {
-      const q = input.value;
+      const q = input.value.trim();
       active = -1;
-      if (!q.trim()) {
-        pop.innerHTML = `
-          <p class="sp-label">Popular searches</p>
-          <div class="sp-chips">${POPULAR.map(([l, v]) => `<a class="sp-chip" data-sitem href="shop.html?q=${encodeURIComponent(v)}">${ICON.search}${l}</a>`).join('')}</div>
-          <p class="sp-label">Shop by</p>
-          <a class="sp-row sp-row--cat" data-sitem href="shop.html?stage=adult"><span class="sp-thumb"><img src="assets/img/products/adult-starter-combo.png" alt=""></span><span class="sp-text"><b>Cat food</b><small>For adult cats, 1 year +</small></span>${ICON.arrow}</a>
-          <a class="sp-row sp-row--cat" data-sitem href="shop.html?stage=kitten"><span class="sp-thumb"><img src="assets/img/products/kitten-starter-kit.png" alt=""></span><span class="sp-text"><b>Kitten food</b><small>For kittens, 2–12 months</small></span>${ICON.arrow}</a>`;
-      } else {
-        const found = searchProducts(q);
-        pop.innerHTML = found.length ? `
-          <p class="sp-label">${found.length} product${found.length === 1 ? '' : 's'}</p>
-          ${found.slice(0, 5).map((p) => `<a class="sp-row" data-sitem href="product.html?id=${p.id}">
-            <span class="sp-thumb"><img src="${img(p)}" alt=""></span>
-            <span class="sp-text"><b>${mark(p.name, q)}</b><small>${window.STAGE_LABELS[p.stage]} · ${window.TYPE_LABELS[p.type]}</small></span>
-            <span class="sp-price">${inr(p.variants[0].price)}</span></a>`).join('')}
-          <a class="sp-all" data-sitem href="shop.html?q=${encodeURIComponent(q.trim())}">See all results for “${esc(q.trim())}” ${ICON.arrow}</a>` : `
-          <div class="sp-empty"><b>No matches for “${esc(q.trim())}”</b><span>Try chicken, fish, kitten or treats.</span></div>
-          <div class="sp-chips">${POPULAR.map(([l, v]) => `<a class="sp-chip" data-sitem href="shop.html?q=${encodeURIComponent(v)}">${ICON.search}${l}</a>`).join('')}</div>`;
-      }
+      if (!full && !q) return close(); // phone: nothing until they type
+      full ? drawFull(q) : drawCompact(q);
       pop.hidden = false;
       form.classList.add('is-open');
+      if (full) setBackdrop(true);
     }
-    function close() { pop.hidden = true; form.classList.remove('is-open'); active = -1; }
+    function close() {
+      pop.hidden = true; form.classList.remove('is-open'); active = -1;
+      if (full) setBackdrop(false);
+    }
     function move(d) {
       const list = items();
       if (!list.length) return;
@@ -269,13 +318,15 @@
       list[active].scrollIntoView({ block: 'nearest' });
     }
 
-    input.addEventListener('focus', draw);
-    input.addEventListener('click', () => { if (pop.hidden) draw(); });
+    if (full) {
+      input.addEventListener('focus', draw);
+      input.addEventListener('click', () => { if (pop.hidden) draw(); });
+    }
     input.addEventListener('input', draw);
     input.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown') { e.preventDefault(); if (pop.hidden) draw(); move(1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
-      else if (e.key === 'Escape' && !pop.hidden) { e.preventDefault(); e.stopPropagation(); close(); } // keep the text, just close
+      else if (e.key === 'Escape' && !pop.hidden) { e.preventDefault(); e.stopPropagation(); close(); if (full) input.blur(); }
       else if (e.key === 'Enter') {
         e.preventDefault();
         if (active >= 0) items()[active].click();
@@ -284,6 +335,7 @@
     });
     form.addEventListener('submit', (e) => { if (!input.value.trim()) e.preventDefault(); });
     document.addEventListener('pointerdown', (e) => { if (!form.contains(e.target)) close(); });
+    window.addEventListener('resize', () => { if (full && !pop.hidden && innerWidth <= 1280) close(); });
   }
 
   function renderFooter() {
