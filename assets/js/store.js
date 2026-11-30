@@ -59,6 +59,21 @@
     },
   };
 
+  // Buttons/links marked data-sound="happy" (towards buying) or "sad" (backing out).
+  // Links to another page wait ~0.65 s so the meow isn't cut off by the page change.
+  const SOUND_NAV_DELAY = 650;
+  function goAfterSound(url) { setTimeout(() => { location.href = url; }, SOUND_NAV_DELAY); }
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-sound]');
+    if (!el) return;
+    Sound.play(el.dataset.sound);
+    const a = el.closest('a[href]');
+    if (a && Sound.on() && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !a.target && a.origin === location.origin) {
+      e.preventDefault();
+      goAfterSound(a.href);
+    }
+  });
+
   const Cart = {
     items() {
       return read(CART_KEY, []).filter((i) => product(i.id) && product(i.id).variants[i.v]);
@@ -99,9 +114,10 @@
       if (c.min && sub < c.min) return { ok: false, msg: `Add items worth ${inr(c.min)} to use this code.` };
       localStorage.setItem(COUPON_KEY, code);
       document.dispatchEvent(new CustomEvent('cart:change'));
+      Sound.play('happy');
       return { ok: true, msg: `${code} applied: ${c.label}` };
     },
-    removeCoupon() { localStorage.removeItem(COUPON_KEY); document.dispatchEvent(new CustomEvent('cart:change')); },
+    removeCoupon() { localStorage.removeItem(COUPON_KEY); document.dispatchEvent(new CustomEvent('cart:change')); Sound.play('sad'); },
     totals(payment) {
       const lines = Cart.lines();
       const subtotal = lines.reduce((s, l) => s + l.total, 0);
@@ -170,7 +186,7 @@
             <div class="search-pop" hidden></div>
           </form>
           <a href="orders.html" class="icon-btn" aria-label="My orders">${ICON.user}</a>
-          <button class="icon-btn cart-toggle" aria-label="Open cart">${ICON.bag}<span class="cart-count" hidden>0</span></button>
+          <button class="icon-btn cart-toggle" aria-label="Open cart" data-sound="happy">${ICON.bag}<span class="cart-count" hidden>0</span></button>
         </div>
       </div>
 `;
@@ -204,7 +220,7 @@
         </nav>
         <div class="mm-foot">
           <a href="orders.html" class="mm-mini">${ICON.user}My orders</a>
-          <button class="btn btn--red mm-cart" type="button">${ICON.bag}View cart</button>
+          <button class="btn btn--red mm-cart" type="button" data-sound="happy">${ICON.bag}View cart</button>
         </div>
         <p class="mm-note">Free delivery above ${inr(CONFIG.freeShippingAbove)} · Cash on delivery available</p>
       </div>`;
@@ -418,11 +434,11 @@
       </aside>`;
     document.body.appendChild(d);
     d.addEventListener('click', (e) => {
-      if (e.target.closest('[data-close]')) closeDrawer();
+      if (e.target.closest('[data-close]')) { if (!d.hidden) Sound.play('sad'); closeDrawer(); }
       const q = e.target.closest('[data-qty]');
       if (q) { const [id, v, n] = q.dataset.qty.split('|'); Cart.setQty(id, +v, +n); }
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !d.hidden) { Sound.play('sad'); closeDrawer(); } });
   }
 
   function lineHTML(l) {
@@ -456,12 +472,12 @@
     const lines = Cart.lines(), t = Cart.totals();
     $('.drawer-ship', d).innerHTML = shipBar(t);
     $('.drawer-body', d).innerHTML = lines.length ? lines.map(lineHTML).join('') :
-      `<div class="empty"><div class="empty-icon">${ICON.paw}</div><p>Your cart is empty.</p><a href="shop.html" class="btn btn--plum">Start shopping</a></div>`;
+      `<div class="empty"><div class="empty-icon">${ICON.paw}</div><p>Your cart is empty.</p><a href="shop.html" class="btn btn--plum" data-sound="happy">Start shopping</a></div>`;
     $('.drawer-foot', d).innerHTML = lines.length ? `
       <div class="sum-row"><span>Subtotal</span><b>${inr(t.subtotal)}</b></div>
       ${t.discount ? `<div class="sum-row sum-row--save"><span>Coupon ${t.code}</span><b>−${inr(t.discount)}</b></div>` : ''}
       <div class="sum-row"><span>Delivery</span><b>${t.shipping ? inr(t.shipping) : 'Free'}</b></div>
-      <div class="drawer-btns"><a href="cart.html" class="btn btn--outline">View cart</a><a href="checkout.html" class="btn btn--red">Checkout · ${inr(t.total)}</a></div>` : '';
+      <div class="drawer-btns"><a href="cart.html" class="btn btn--outline" data-sound="happy">View cart</a><a href="checkout.html" class="btn btn--red" data-sound="happy">Checkout · ${inr(t.total)}</a></div>` : '';
   }
 
   function openDrawer() {
@@ -589,6 +605,6 @@
     document.body.classList.add('is-ready');
   }
 
-  window.Store = { CONFIG, Cart, Orders, Sound, inr, esc, product, img, card, addToCart, openDrawer, toast, reveal, searchProducts, ICON, $, $$ };
+  window.Store = { CONFIG, Cart, Orders, Sound, goAfterSound, inr, esc, product, img, card, addToCart, openDrawer, toast, reveal, searchProducts, ICON, $, $$ };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

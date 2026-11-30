@@ -58,6 +58,20 @@ Store ke rules (delivery ₹999, COD ₹49, coupons) `api/chat.mjs` ke `SYSTEM` 
 
 Local pe AI mode test karna ho: `npm install`, phir `ANTHROPIC_API_KEY=... npm start`.
 
+## Cat sounds
+
+Kharidari ki taraf jaate hi khush meow, aur peeche hatne par udaas meow bajta hai:
+
+| Khush (happy) | Udaas (sad) |
+|---|---|
+| Add to cart, quantity +, cart icon, View cart, Checkout, Proceed to checkout, Buy it now, coupon lagana, Place order, Start/Shop now | Quantity −, Remove, cart band karna (X / bahar click / Esc), Continue shopping, checkout se Cart/Edit cart pe wapas, coupon hatana |
+
+Mishti ki chat ke speaker button se saari awaazein band ho jaati hain. Page badalne wale links 0.65 second ruk ke khulte hain taaki meow kat na jaaye (awaaz band ho to turant).
+
+**Awaazon ka source:** `meow-happy.mp3` aur `meow-sad.mp3` asli billi ki recordings se kaati gayi hain:
+"Cat Purr & Meow" by Kerzoven, OpenGameArt, **CC0** (public domain): https://opengameart.org/content/cat-purr-meow.
+`mishti-hello.mp3` Mishti ke video se liya gaya hai.
+
 ## Kya kahan badlein
 
 | Kya badalna hai | Kahan |

@@ -1,7 +1,7 @@
 /* Page-specific code. Each page sets <body data-page="...">. */
 (function () {
   'use strict';
-  const { $, $$, inr, esc, product, img, card, Cart, Orders, CONFIG, ICON, reveal, addToCart } = window.Store;
+  const { $, $$, inr, esc, product, img, card, Cart, Orders, CONFIG, ICON, reveal, addToCart, Sound, goAfterSound } = window.Store;
   const params = new URLSearchParams(location.search);
   const page = document.body.dataset.page;
 
@@ -163,12 +163,16 @@
       const vb = e.target.closest('.variant');
       if (vb) { v = +vb.dataset.v; $$('.variant').forEach((b) => b.classList.toggle('is-on', b === vb)); drawPrice(); }
       const st = e.target.closest('[data-step]');
-      if (st) { qty = Math.min(20, Math.max(1, qty + +st.dataset.step)); drawPrice(); }
+      if (st) {
+        const next = Math.min(20, Math.max(1, qty + +st.dataset.step));
+        if (next !== qty) Sound.play(next > qty ? 'happy' : 'sad');
+        qty = next; drawPrice();
+      }
       const tb = e.target.closest('.tab-btn');
       if (tb) setTab(tb.dataset.tab);
     });
     $('#add').addEventListener('click', () => addToCart(p.id, v, qty));
-    $('#buy').addEventListener('click', () => { Cart.add(p.id, v, qty); location.href = 'checkout.html'; });
+    $('#buy').addEventListener('click', () => { Cart.add(p.id, v, qty); Sound.on() ? goAfterSound('checkout.html') : (location.href = 'checkout.html'); });
     $('#pin').addEventListener('submit', (e) => {
       e.preventDefault();
       const val = $('#pin input').value.trim(), msg = $('#pin-msg');
@@ -207,7 +211,7 @@
     const draw = () => {
       const lines = Cart.lines(), t = Cart.totals();
       if (!lines.length) {
-        $('#cart').innerHTML = `<div class="panel empty" style="grid-column:1/-1"><div class="empty-icon">${ICON.paw}</div><h2>Your cart is empty</h2><p class="lead">Let’s find something crunchy.</p><a class="btn btn--red" href="shop.html">Shop now ${ICON.arrow}</a></div>`;
+        $('#cart').innerHTML = `<div class="panel empty" style="grid-column:1/-1"><div class="empty-icon">${ICON.paw}</div><h2>Your cart is empty</h2><p class="lead">Let’s find something crunchy.</p><a class="btn btn--red" href="shop.html" data-sound="happy">Shop now ${ICON.arrow}</a></div>`;
         return;
       }
       $('#cart').innerHTML = `
@@ -223,13 +227,13 @@
               </div>
               <div class="line-price">${inr(l.total)}<button class="link-btn" data-qty="${l.id}|${l.v}|0">Remove</button></div>
             </div>`).join('')}
-          <a href="shop.html" class="link-btn" style="display:inline-block;margin-top:18px">← Continue shopping</a>
+          <a href="shop.html" class="link-btn" style="display:inline-block;margin-top:18px" data-sound="sad">← Continue shopping</a>
         </div>
         <aside class="panel summary">
           <h3>Order summary</h3>
           ${summaryHTML(t, true)}
           ${t.code ? '' : `<form class="coupon" id="coupon"><input class="input" placeholder="Coupon code" aria-label="Coupon code"><button class="btn btn--plum btn--sm">Apply</button></form><p class="coupon-msg" id="coupon-msg">Try <b>MEOW10</b> or <b>PURR100</b></p>`}
-          <a href="checkout.html" class="btn btn--red btn--block" style="margin-top:12px">Proceed to checkout ${ICON.arrow}</a>
+          <a href="checkout.html" class="btn btn--red btn--block" style="margin-top:12px" data-sound="happy">Proceed to checkout ${ICON.arrow}</a>
           <div class="trust"><span>${check}Free delivery above ${inr(CONFIG.freeShippingAbove)}</span><span>${check}Easy 7-day returns on unopened packs</span><span>${check}Secure payments · COD available</span></div>
         </aside>`;
       const f = $('#coupon');
@@ -264,7 +268,7 @@
       $('#co-summary').innerHTML = `<h3>Your order</h3>
         ${Cart.lines().map((l) => `<div class="mini-line"><div class="line-img"><img src="${img(l.product)}" alt=""><b>${l.qty}</b></div><div><b>${esc(l.product.name)}</b><br><small>${esc(l.variant.label)}</small></div><span>${inr(l.total)}</span></div>`).join('')}
         <div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">${summaryHTML(t, false)}</div>
-        <a href="cart.html" class="link-btn">Edit cart or coupon</a>`;
+        <a href="cart.html" class="link-btn" data-sound="sad">Edit cart or coupon</a>`;
       $('#place').textContent = `Place order · ${inr(t.total)}`;
     };
     $$('input[name=pay]').forEach((r) => r.addEventListener('change', () => {
@@ -304,6 +308,7 @@
       });
       if (first) { first.focus(); return; }
       const btn = $('#place');
+      Sound.play('happy');
       btn.disabled = true;
       btn.textContent = 'Placing your order…';
       const t = Cart.totals(pay());
