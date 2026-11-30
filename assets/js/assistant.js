@@ -9,35 +9,10 @@
   const KEY = 'purrsala_chat';
   const TIP_KEY = 'purrsala_chat_tip';
 
-  /* ------------------------------------------------------------ kitten SVG */
-  const kitten = (cls = '') => `
-    <svg class="kitty ${cls}" viewBox="0 0 100 104" aria-hidden="true">
-      <g class="kitty-head">
-        <g class="kitty-ear kitty-ear--l"><path d="M17 50 C11 32 12 15 19 8 C30 11 40 19 46 29 Z" fill="#f00037"/><path d="M21 40 C18 29 19 20 23 15 C30 18 35 23 38 29 Z" fill="#ffb3c6"/></g>
-        <g class="kitty-ear kitty-ear--r"><path d="M83 50 C89 32 88 15 81 8 C70 11 60 19 54 29 Z" fill="#f00037"/><path d="M79 40 C82 29 81 20 77 15 C70 18 65 23 62 29 Z" fill="#ffb3c6"/></g>
-        <path d="M45 27 Q47 19 51 25 Q54 18 57 27" fill="#f00037"/>
-        <ellipse cx="50" cy="60" rx="41" ry="34" fill="#f00037"/>
-        <ellipse cx="50" cy="77" rx="16" ry="11" fill="#fff3e4"/>
-        <ellipse cx="22" cy="72" rx="8" ry="5" fill="#ff8fab" opacity=".85"/>
-        <ellipse cx="78" cy="72" rx="8" ry="5" fill="#ff8fab" opacity=".85"/>
-        <g class="kitty-eyes">
-          <g class="kitty-eye"><g class="kitty-pupil"><ellipse cx="33" cy="61" rx="8.5" ry="10" fill="#4a002a"/><circle cx="30" cy="57" r="3.4" fill="#fff"/><circle cx="36" cy="65.5" r="1.6" fill="#fff"/></g></g>
-          <g class="kitty-eye"><g class="kitty-pupil"><ellipse cx="67" cy="61" rx="8.5" ry="10" fill="#4a002a"/><circle cx="64" cy="57" r="3.4" fill="#fff"/><circle cx="70" cy="65.5" r="1.6" fill="#fff"/></g></g>
-        </g>
-        <g class="kitty-happy" fill="none" stroke="#4a002a" stroke-width="3.6" stroke-linecap="round">
-          <path d="M25 63 Q33 53 41 63"/><path d="M59 63 Q67 53 75 63"/>
-        </g>
-        <path d="M46.5 71.5 Q50 69 53.5 71.5 Q51.5 75 50 75.5 Q48.5 75 46.5 71.5 Z" fill="#ff6f91"/>
-        <path d="M50 75.5 Q47.5 80.5 43.5 78 M50 75.5 Q52.5 80.5 56.5 78" stroke="#4a002a" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <g class="kitty-whiskers" stroke="#fff3e4" stroke-width="1.5" stroke-linecap="round" opacity=".85">
-          <path d="M14 66 L3 63"/><path d="M14 71 L3 72"/><path d="M86 66 L97 63"/><path d="M86 71 L97 72"/>
-        </g>
-      </g>
-      <g class="kitty-paws">
-        <g class="kitty-paw kitty-paw--l"><ellipse cx="34" cy="94" rx="10" ry="7" fill="#fff3e4" stroke="#f3c9b0" stroke-width="1"/><path d="M31 92 V96 M37 92 V96" stroke="#e5a891" stroke-width="1.3" stroke-linecap="round"/></g>
-        <g class="kitty-paw kitty-paw--r"><ellipse cx="66" cy="94" rx="10" ry="7" fill="#fff3e4" stroke="#f3c9b0" stroke-width="1"/><path d="M63 92 V96 M69 92 V96" stroke="#e5a891" stroke-width="1.3" stroke-linecap="round"/></g>
-      </g>
-    </svg>`;
+  /* ------------------------------------------------------------ kitten icon
+     Mishti is the jumping kitten from the PURRSALA kitten pack, on an orange circle. */
+  const SWOOSH = '<svg class="mishti-swoosh" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 22 Q9 12 20 8 M2 15 Q7 7 15 4"/></svg>';
+  const mishti = (cls = '') => `<span class="mishti ${cls}" aria-hidden="true"><span class="mishti-circle"></span>${SWOOSH}<img class="mishti-img" src="assets/img/mishti.png" alt="" draggable="false"></span>`;
 
   /* ------------------------------------------------------------ build UI */
   const root = document.createElement('div');
@@ -49,12 +24,12 @@
       <span>Need help choosing food?</span>
     </div>
     <button class="kitty-btn" aria-label="Chat with Mishti, our shopping helper" aria-expanded="false" aria-controls="kitty-panel">
-      ${kitten()}
+      ${mishti()}
       <span class="kitty-dot" aria-hidden="true"></span>
     </button>
     <section class="kitty-panel" id="kitty-panel" role="dialog" aria-label="PURRSALA shopping helper" aria-hidden="true">
       <header class="kp-head">
-        <div class="kp-avatar">${kitten('kitty--sm')}</div>
+        <div class="kp-avatar">${mishti('mishti--sm')}</div>
         <div class="kp-title"><b>Mishti</b><span><i></i>PURRSALA shopping helper</span></div>
         <button class="kp-reset icon-btn" aria-label="Start a new chat" title="New chat"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>
         <button class="kp-close icon-btn" aria-label="Close chat">${S.ICON.close}</button>
@@ -247,17 +222,6 @@
   }
 
   /* ------------------------------------------------------------ kitten life */
-  // pupils follow the pointer (desktop)
-  const pupils = root.querySelectorAll('.kitty-btn .kitty-pupil');
-  if (matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    addEventListener('pointermove', (e) => {
-      const r = btn.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      const d = Math.hypot(dx, dy) || 1;
-      const k = Math.min(1, d / 300) * 1.8;
-      pupils.forEach((p) => { p.style.transform = `translate(${(dx / d) * k}px, ${(dy / d) * k}px)`; });
-    }, { passive: true });
-  }
   // hide while the mobile menu or cart drawer is open
   const sync = () => root.classList.toggle('is-hidden', document.documentElement.classList.contains('menu-open') || document.documentElement.classList.contains('no-scroll'));
   new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
