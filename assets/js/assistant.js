@@ -10,9 +10,25 @@
   const TIP_KEY = 'purrsala_chat_tip';
 
   /* ------------------------------------------------------------ kitten icon
-     Mishti: a front-facing kitten drawn in the PURRSALA pack style, on an orange circle. */
-  const KITTEN_SVG = '<svg class="mishti-svg" viewBox="0 0 120 124" aria-hidden="true" stroke="#4a1530" stroke-linecap="round" stroke-linejoin="round"><g class="mk-tail"><path d="M84 108 C100 108 110 96 108 82 C107 74 101 70 96 73 C100 77 101 84 98 91 C95 98 88 100 82 100 Z" fill="#fbe3c8" stroke-width="3"/><path d="M100 79 L104 77 M101 88 L106 88 M97 96 L101 99" stroke-width="2"/></g><path d="M38 92 C34 104 36 116 46 119 L74 119 C84 116 86 104 82 92 Z" fill="#fbe3c8" stroke-width="3"/><path d="M60 100 L60 110 M54 103 L55 110 M66 103 L65 110" stroke-width="1.8" opacity=".7"/><g class="mk-head"><g class="mk-ear mk-ear--l"><path d="M31 50 L23 13 C34 16 44 24 51 33" fill="#fbe3c8" stroke-width="3.2"/><path d="M31 41 L27 22 C34 25 40 29 44 34 Z" fill="#f4a18c" stroke="none"/></g><g class="mk-ear mk-ear--r"><path d="M89 50 L97 13 C86 16 76 24 69 33" fill="#fbe3c8" stroke-width="3.2"/><path d="M89 41 L93 22 C86 25 80 29 76 34 Z" fill="#f4a18c" stroke="none"/></g><path d="M28 54 C26 38 40 28 60 28 C80 28 94 38 92 54 L98 58 L93 62 L99 67 L92 70 L95 76 L87 77 C80 88 70 93 60 93 C50 93 40 88 33 77 L25 76 L28 70 L21 67 L27 62 L22 58 Z" fill="#fbe3c8" stroke-width="3.2"/><path d="M53 33 Q55 38 53 42 M60 31 L60 40 M67 33 Q65 38 67 42" stroke-width="2.4"/><path d="M29 58 L35 59 M30 64 L35 64 M91 58 L85 59 M90 64 L85 64" stroke-width="2"/><ellipse cx="38" cy="72" rx="7" ry="4.2" fill="#f7a0a0" stroke="none" opacity=".6"/><ellipse cx="82" cy="72" rx="7" ry="4.2" fill="#f7a0a0" stroke="none" opacity=".6"/><g class="mk-eyes" fill="none" stroke-width="3.4"><path d="M37 60 Q44 51 51 60"/><path d="M69 60 Q76 51 83 60"/></g><path d="M56 64 L64 64 L60 68.5 Z" fill="#e47a6e" stroke-width="1.6"/><path d="M60 68.5 L60 71" stroke-width="2"/><path class="mk-mouth" d="M50 71 Q55 73 60 71 Q65 73 70 71 Q68 84 60 84 Q52 84 50 71 Z" fill="#a8324a" stroke-width="2.4"/><path d="M54 79 Q60 74 66 79 Q64 83 60 83 Q56 83 54 79 Z" fill="#f2808a" stroke="none"/><g class="mk-whiskers" stroke-width="1.6" fill="none"><path d="M30 70 L11 66"/><path d="M31 74 L12 76"/><path d="M33 78 L16 83"/><path d="M90 70 L109 66"/><path d="M89 74 L108 76"/><path d="M87 78 L104 83"/></g></g><g class="mk-paw mk-paw--l"><ellipse cx="48" cy="116" rx="10" ry="6.5" fill="#fbe3c8" stroke-width="3"/><path d="M45 113 L45 117 M51 113 L51 117" stroke-width="1.8"/></g><g class="mk-paw mk-paw--r"><ellipse cx="72" cy="116" rx="10" ry="6.5" fill="#fbe3c8" stroke-width="3"/><path d="M69 113 L69 117 M75 113 L75 117" stroke-width="1.8"/></g></svg>';
-  const mishti = (cls = '') => `<span class="mishti ${cls}" aria-hidden="true"><span class="mishti-circle"></span>${KITTEN_SVG}</span>`;
+     Mishti is the waving-cat video, cropped to its circle so the corners are transparent.
+     A short meow (from the same video) plays when someone opens the chat. */
+  const mishti = (cls = '') => cls
+    ? `<span class="mishti ${cls}" aria-hidden="true"><img src="assets/img/mishti-poster.jpg" alt=""></span>`
+    : `<span class="mishti" aria-hidden="true"><video class="mishti-video" autoplay muted loop playsinline preload="auto" poster="assets/img/mishti-poster.jpg" disablepictureinpicture>
+         <source src="assets/video/mishti.webm" type="video/webm"><source src="assets/video/mishti.mp4" type="video/mp4"></video></span>`;
+  const SOUND_KEY = 'purrsala_chat_sound';
+  let meow;
+  const soundOn = () => localStorage.getItem(SOUND_KEY) !== 'off';
+  function playMeow() {
+    if (!soundOn()) return;
+    try {
+      meow = meow || new Audio('assets/audio/mishti-hello.mp3');
+      meow.currentTime = 0;
+      meow.volume = 0.8;
+      meow.play().catch(() => {});
+    } catch (e) { /* audio not available */ }
+  }
+  const ICON_SOUND = '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="snd-wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="snd-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 
   /* ------------------------------------------------------------ build UI */
   const root = document.createElement('div');
@@ -30,7 +46,8 @@
     <section class="kitty-panel" id="kitty-panel" role="dialog" aria-label="PURRSALA shopping helper" aria-hidden="true">
       <header class="kp-head">
         <div class="kp-avatar">${mishti('mishti--sm')}</div>
-        <div class="kp-title"><b>Mishti</b><span><i></i>PURRSALA shopping helper</span></div>
+        <div class="kp-title"><b>Mishti</b><span><i></i>Shopping helper · online</span></div>
+        <button class="kp-sound icon-btn" aria-label="Sound on" title="Sound">${ICON_SOUND}</button>
         <button class="kp-reset icon-btn" aria-label="Start a new chat" title="New chat"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>
         <button class="kp-close icon-btn" aria-label="Close chat">${S.ICON.close}</button>
       </header>
@@ -96,7 +113,26 @@
     hideTip();
     if (open) { render(); setTimeout(() => input.focus({ preventScroll: true }), 250); }
   }
-  btn.addEventListener('click', () => setOpen(!root.classList.contains('is-open')));
+  btn.addEventListener('click', () => {
+    const opening = !root.classList.contains('is-open');
+    if (opening) playMeow();
+    setOpen(opening);
+  });
+  const soundBtn = $('.kp-sound');
+  const drawSound = () => {
+    const on = soundOn();
+    soundBtn.classList.toggle('is-off', !on);
+    soundBtn.setAttribute('aria-label', on ? 'Sound on, click to mute' : 'Sound off, click to unmute');
+    soundBtn.title = on ? 'Mute meow' : 'Unmute meow';
+  };
+  soundBtn.addEventListener('click', () => {
+    localStorage.setItem(SOUND_KEY, soundOn() ? 'off' : 'on');
+    drawSound();
+    if (soundOn()) playMeow();
+  });
+  drawSound();
+  // pause the looping video for people who prefer less motion
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const v = root.querySelector('.mishti-video'); if (v) { v.removeAttribute('autoplay'); v.pause(); } }
   $('.kp-close').addEventListener('click', () => setOpen(false));
   $('.kp-reset').addEventListener('click', () => { history = []; save(); render(); input.focus(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('is-open')) setOpen(false); });
