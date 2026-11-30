@@ -78,8 +78,8 @@
       if (qty <= 0) items = items.filter((i) => !(i.id === id && i.v === v));
       else items.forEach((i) => { if (i.id === id && i.v === v) i.qty = Math.min(qty, 20); });
       Cart.save(items);
-      if (qty <= 0 && before > 0) Sound.play('sad');           // removed from cart
-      else if (qty > before && before < 20) Sound.play('happy'); // one more added
+      if (qty < before) Sound.play('sad');                        // fewer (or removed): sad meow
+      else if (qty > before && before < 20) Sound.play('happy'); // one more added: happy meow
     },
     remove(id, v) { Cart.setQty(id, v, 0); },
     clear() { Cart.save([]); localStorage.removeItem(COUPON_KEY); },
