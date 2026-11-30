@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "",
-  "installCommand": "",
-  "outputDirectory": "."
+  "functions": {
+    "api/chat.mjs": {
+      "includeFiles": "assets/js/products.js",
+      "maxDuration": 60
+    }
+  }
 }

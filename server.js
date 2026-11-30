@@ -11,7 +11,21 @@ const TYPES = {
   '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm',
 };
 
+// Same handler Vercel runs. Needs `npm install` and ANTHROPIC_API_KEY; without them
+// it answers 503 and the chat widget uses its built-in offline answers.
+let chatHandler;
+async function chat(req, res) {
+  try {
+    chatHandler = chatHandler || (await import('./api/chat.mjs')).default;
+    await chatHandler(req, res);
+  } catch (e) {
+    res.writeHead(503, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Assistant is not configured' }));
+  }
+}
+
 const server = http.createServer((req, res) => {
+  if (new URL(req.url, 'http://x').pathname === '/api/chat') return chat(req, res);
   let rel = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (rel.endsWith('/')) rel += 'index.html';
   const file = path.normalize(path.join(ROOT, rel));

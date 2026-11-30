@@ -40,6 +40,24 @@ Sirf Node.js chahiye, `npm install` ki zaroorat nahi.
 
 **Demo store:** asli payment nahi hota aur data sirf usi browser mein save hota hai (localStorage). Live karne se pehle payment gateway (jaise Razorpay) aur backend lagana padega.
 
+## AI shopping assistant (Mishti, kitten wala chat)
+
+Har page pe right side neeche ek kitten hai. Click karne par chat khulti hai jo products suggest karti hai, sawaalon ke jawab deti hai, aur chat ke andar se hi "Add" karke cart mein daal deti hai.
+
+- **AI mode:** `api/chat.mjs` (Vercel function) Claude (`claude-opus-5-5`) se jawab laata hai. Product list seedha `assets/js/products.js` se padhi jaati hai, isliye naya product jodoge to assistant ko apne aap pata chal jaayega.
+- **Backup mode:** API key na ho ya API band ho, tab chat `assets/js/assistant.js` ke built-in jawabon se chalti hai (English + Hinglish). Site kabhi nahi tootegi.
+
+**AI mode chalu karna:**
+1. https://console.anthropic.com se API key banao.
+2. Vercel → apna project → **Settings → Environment Variables** → naam `ANTHROPIC_API_KEY`, value apni key → Save.
+3. **Deployments** → latest deploy → **Redeploy**.
+
+Console mein ek **monthly spend limit** zaroor set kar lena, kyunki har chat message ka thoda kharcha hota hai. Server har IP ko 10 minute mein 20 messages tak hi deta hai.
+
+Store ke rules (delivery ₹999, COD ₹49, coupons) `api/chat.mjs` ke `SYSTEM` prompt mein bhi likhe hain. `store.js` ka `CONFIG` badlo to wahan bhi badal dena.
+
+Local pe AI mode test karna ho: `npm install`, phir `ANTHROPIC_API_KEY=... npm start`.
+
 ## Kya kahan badlein
 
 | Kya badalna hai | Kahan |
