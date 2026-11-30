@@ -21,7 +21,7 @@
     stackCards();
 
     // hero scroll animation (title fades up, packs rise, hills drift)
-    const hero = $('.hero'), title = $('.hero-title'), packs = $('.hero-packs'), hills = $('.hero-hills'), cue = $('.scroll-cue');
+    const hero = $('.hero'), title = $('.hero-title'), packs = $('.hero-packs'), hills = $('.hero-hills'), cue = $('.scroll-cue'), birds = $('.hero-birds');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let ticking = false;
     const run = () => {
@@ -34,6 +34,7 @@
         title.style.opacity = String(1 - enter * 0.85);
         packs.style.transform = `translate3d(-50%, ${(1 - enter) * 26}%, 0) scale(${0.86 + enter * 0.14})`;
         hills.style.transform = `translate3d(0, ${enter * 40}px, 0)`;
+        if (birds) birds.style.transform = `translate3d(0, ${-enter * 90}px, 0)`;
       }
       hero.classList.toggle('show-hotspots', enter > 0.85 || reduce);
       cue.style.opacity = p > 0.05 ? '0' : '1';

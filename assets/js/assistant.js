@@ -11,24 +11,31 @@
 
   /* ------------------------------------------------------------ kitten SVG */
   const kitten = (cls = '') => `
-    <svg class="kitty ${cls}" viewBox="0 0 100 100" aria-hidden="true">
-      <g class="kitty-ear kitty-ear--l"><path d="M22 40 L13 7 L42 25 Z" fill="#f00037"/><path d="M23 32 L19 16 L34 26 Z" fill="#ffc2cf"/></g>
-      <g class="kitty-ear kitty-ear--r"><path d="M78 40 L87 7 L58 25 Z" fill="#f00037"/><path d="M77 32 L81 16 L66 26 Z" fill="#ffc2cf"/></g>
-      <path d="M50 22 C74 22 90 38 90 60 C90 80 72 93 50 93 C28 93 10 80 10 60 C10 38 26 22 50 22 Z" fill="#f00037"/>
-      <path d="M50 26 C48 31 46 34 42 36 M50 26 C52 31 54 34 58 36" stroke="#c8002e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-      <ellipse cx="27" cy="70" rx="7" ry="4.5" fill="#ffc2cf" opacity=".55"/>
-      <ellipse cx="73" cy="70" rx="7" ry="4.5" fill="#ffc2cf" opacity=".55"/>
-      <g class="kitty-eyes">
-        <g class="kitty-eye"><ellipse cx="35" cy="56" rx="8" ry="9.5" fill="#fff3e4"/><ellipse class="kitty-pupil" cx="35" cy="57" rx="4" ry="6.5" fill="#4a002a"/><circle cx="37" cy="53" r="1.8" fill="#fff"/></g>
-        <g class="kitty-eye"><ellipse cx="65" cy="56" rx="8" ry="9.5" fill="#fff3e4"/><ellipse class="kitty-pupil" cx="65" cy="57" rx="4" ry="6.5" fill="#4a002a"/><circle cx="67" cy="53" r="1.8" fill="#fff"/></g>
+    <svg class="kitty ${cls}" viewBox="0 0 100 104" aria-hidden="true">
+      <g class="kitty-head">
+        <g class="kitty-ear kitty-ear--l"><path d="M17 50 C11 32 12 15 19 8 C30 11 40 19 46 29 Z" fill="#f00037"/><path d="M21 40 C18 29 19 20 23 15 C30 18 35 23 38 29 Z" fill="#ffb3c6"/></g>
+        <g class="kitty-ear kitty-ear--r"><path d="M83 50 C89 32 88 15 81 8 C70 11 60 19 54 29 Z" fill="#f00037"/><path d="M79 40 C82 29 81 20 77 15 C70 18 65 23 62 29 Z" fill="#ffb3c6"/></g>
+        <path d="M45 27 Q47 19 51 25 Q54 18 57 27" fill="#f00037"/>
+        <ellipse cx="50" cy="60" rx="41" ry="34" fill="#f00037"/>
+        <ellipse cx="50" cy="77" rx="16" ry="11" fill="#fff3e4"/>
+        <ellipse cx="22" cy="72" rx="8" ry="5" fill="#ff8fab" opacity=".85"/>
+        <ellipse cx="78" cy="72" rx="8" ry="5" fill="#ff8fab" opacity=".85"/>
+        <g class="kitty-eyes">
+          <g class="kitty-eye"><g class="kitty-pupil"><ellipse cx="33" cy="61" rx="8.5" ry="10" fill="#4a002a"/><circle cx="30" cy="57" r="3.4" fill="#fff"/><circle cx="36" cy="65.5" r="1.6" fill="#fff"/></g></g>
+          <g class="kitty-eye"><g class="kitty-pupil"><ellipse cx="67" cy="61" rx="8.5" ry="10" fill="#4a002a"/><circle cx="64" cy="57" r="3.4" fill="#fff"/><circle cx="70" cy="65.5" r="1.6" fill="#fff"/></g></g>
+        </g>
+        <g class="kitty-happy" fill="none" stroke="#4a002a" stroke-width="3.6" stroke-linecap="round">
+          <path d="M25 63 Q33 53 41 63"/><path d="M59 63 Q67 53 75 63"/>
+        </g>
+        <path d="M46.5 71.5 Q50 69 53.5 71.5 Q51.5 75 50 75.5 Q48.5 75 46.5 71.5 Z" fill="#ff6f91"/>
+        <path d="M50 75.5 Q47.5 80.5 43.5 78 M50 75.5 Q52.5 80.5 56.5 78" stroke="#4a002a" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <g class="kitty-whiskers" stroke="#fff3e4" stroke-width="1.5" stroke-linecap="round" opacity=".85">
+          <path d="M14 66 L3 63"/><path d="M14 71 L3 72"/><path d="M86 66 L97 63"/><path d="M86 71 L97 72"/>
+        </g>
       </g>
-      <g class="kitty-happy" fill="none" stroke="#fff3e4" stroke-width="3.4" stroke-linecap="round">
-        <path d="M28 58 Q35 49 42 58"/><path d="M58 58 Q65 49 72 58"/>
-      </g>
-      <path d="M46.5 68 L53.5 68 L50 72.5 Z" fill="#ffc2cf"/>
-      <path d="M50 72.5 Q46.5 77.5 42.5 75 M50 72.5 Q53.5 77.5 57.5 75" stroke="#4a002a" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <g stroke="#fff3e4" stroke-width="1.6" stroke-linecap="round" opacity=".9">
-        <path d="M24 69 L6 65"/><path d="M24 73 L7 75"/><path d="M76 69 L94 65"/><path d="M76 73 L93 75"/>
+      <g class="kitty-paws">
+        <g class="kitty-paw kitty-paw--l"><ellipse cx="34" cy="94" rx="10" ry="7" fill="#fff3e4" stroke="#f3c9b0" stroke-width="1"/><path d="M31 92 V96 M37 92 V96" stroke="#e5a891" stroke-width="1.3" stroke-linecap="round"/></g>
+        <g class="kitty-paw kitty-paw--r"><ellipse cx="66" cy="94" rx="10" ry="7" fill="#fff3e4" stroke="#f3c9b0" stroke-width="1"/><path d="M63 92 V96 M69 92 V96" stroke="#e5a891" stroke-width="1.3" stroke-linecap="round"/></g>
       </g>
     </svg>`;
 
@@ -247,7 +254,7 @@
       const r = btn.getBoundingClientRect();
       const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
       const d = Math.hypot(dx, dy) || 1;
-      const k = Math.min(1, d / 300) * 2.4;
+      const k = Math.min(1, d / 300) * 1.8;
       pupils.forEach((p) => { p.style.transform = `translate(${(dx / d) * k}px, ${(dy / d) * k}px)`; });
     }, { passive: true });
   }
